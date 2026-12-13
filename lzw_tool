@@ -1,0 +1,56 @@
+#!/usr/bin/env python3
+import sys
+
+import formato
+import lzw
+from rastro import Rastro
+
+USO = "uso: ./lzw_tool [--debug] --com|--desc <arquivo_entrada> <arquivo_saida>"
+
+
+def executar(modo, entrada, saida, debug):
+
+    with open(entrada, "rb") as arquivo:
+        conteudo = arquivo.read()
+
+    if modo == "--com":
+
+        rastro = Rastro("emite") if debug else None
+        codigos = lzw.comprimir(conteudo, rastro)
+        resultado = formato.montar(len(conteudo), codigos)
+
+    else:
+
+        tamanho, codigos = formato.abrir(conteudo)
+        rastro = Rastro("lê") if debug else None
+        resultado = lzw.descomprimir(codigos, rastro)
+        if len(resultado) != tamanho:
+            raise ValueError("tamanho restaurado difere do registrado")
+
+    with open(saida, "wb") as arquivo: #a saida so e criada depois que tudo deu certo
+        arquivo.write(resultado)
+
+
+def main(argumentos):
+
+    debug = argumentos[:1] == ["--debug"]
+
+    if debug:
+        argumentos = argumentos[1:]
+    if len(argumentos) != 3 or argumentos[0] not in ("--com", "--desc"):
+        print(USO, file=sys.stderr)
+        return 2
+    
+    try:
+        executar(*argumentos, debug)
+    except OSError as erro:
+        print(f"erro de arquivo: {erro}", file=sys.stderr)
+        return 1
+    except ValueError as erro:
+        print(f"erro: arquivo comprimido malformado: {erro}", file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
