@@ -1,9 +1,11 @@
 # Compressor LZW
 
-Mata54
+Mata54 - EDA2
+
 Professor: George Lima
 
 Equipe: João Vitor Conceição Araújo e Paulo Ferreira De Castro Filho
+
 Data de entrega: 13/12/2026
 
 ## Compilação e execução
